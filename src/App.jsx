@@ -11,6 +11,7 @@ import SignupPage from './pages/SignupPage';
 import VerifyEmailPage from './pages/VerifyEmailPage';
 import OrdersPage from './pages/OrdersPage';    
 import PaymentsPage from './pages/PaymentsPage';
+import ConfirmOrderPage from './pages/ConfirmOrderPage';
 
 // --- The Global Notification Component ---
 const GlobalNotification = () => {
@@ -42,6 +43,7 @@ function App() {
           
         
           <Route path="cart" element={<CartPage />} />
+          <Route path="/confirm-order" element={<ConfirmOrderPage />} />
         </Route>
 
         <Route path="orders" element={<OrdersPage />} />
