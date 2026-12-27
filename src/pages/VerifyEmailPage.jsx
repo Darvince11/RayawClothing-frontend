@@ -13,8 +13,9 @@ export default function VerifyEmailPage() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Email comes from the signup page, or from sessionStorage after a refresh
-  const email = location.state?.email || sessionStorage.getItem(PENDING_EMAIL_KEY);
+  // User ID comes from the signup page, or from sessionStorage after a refresh
+  const userId = location.state?.userId;
+  const email =location.state?.email || '';
 
   const [digits, setDigits] = useState(emptyCode);
   const [isVerifying, setIsVerifying] = useState(false);
@@ -35,7 +36,7 @@ export default function VerifyEmailPage() {
   }, [cooldown]);
 
   // Nobody to verify (e.g. opened the URL directly) -> back to signup
-  if (!email) return <Navigate to="/signup" replace />;
+  if (!userId) return <Navigate to="/signup" replace />;
 
   const isComplete = digits.every((d) => d !== '');
 
@@ -43,7 +44,7 @@ export default function VerifyEmailPage() {
     if (isVerifying) return;
     setIsVerifying(true);
 
-    const result = await verifyEmail(email, code);
+    const result = await verifyEmail(code,userId);
 
     if (result === 'loggedIn') {
       navigate('/', { replace: true });

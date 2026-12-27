@@ -135,15 +135,11 @@ export const ShopProvider = ({ children }) => {
   const register = async (userData) => {
     try {
       const response = await registerAPI(userData);
-      
-      if (!response.success) {
-        throw new Error(response.message || "Signup failed.");
-      }
 
       // Don't log in yet: the user must verify their email first.
       sessionStorage.setItem(PENDING_EMAIL_KEY, userData.email);
       showNotification("We sent a verification code to your email.", "success");
-      return true;
+      return response;
 
     } catch (error) {
       console.error("Register Error:", error);

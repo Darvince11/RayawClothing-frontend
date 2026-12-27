@@ -30,13 +30,13 @@ export const registerAPI = async (userData) => {
 
 // --- EMAIL VERIFICATION ---
 // NOTE: Placeholder endpoints. Confirm the paths and body keys with the backend.
-export const verifyEmailAPI = async (email, code) => {
-  const response = await axios.post(`${API_URL}/verify-email`, { email, code }, jsonConfig);
+export const verifyEmailAPI = async (otp_Code, user_id) => {
+  const response = await axios.post(`${API_URL}/auth/otp`, {otp_Code, user_id }, jsonConfig);
   return response.data;
 };
 
 export const resendCodeAPI = async (email) => {
-  const response = await axios.post(`${API_URL}/resend-code`, { email }, jsonConfig);
+  const response = await axios.post(`${API_URL}/auth/otp/resend`, { email }, jsonConfig);
   return response.data;
 };
 
