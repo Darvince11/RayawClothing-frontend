@@ -194,8 +194,8 @@ export const getPaymentHistoryByUserId = async (user_id)=>{
 
 // GET /auth/user -> details of the logged-in user, read from the database.
 // The backend identifies the user from the access token (Authorization: Bearer <token>).
-export const getCurrentUserAPI = async () => {
-  const response = await api.get("/auth/user")
+export const getCurrentUserAPI = async (userId) => {
+  const response = await api.get(`/auth/user/${userId}`)
   return response.data.data
 }
 
