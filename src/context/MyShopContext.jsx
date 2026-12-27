@@ -15,8 +15,25 @@ const getErrorMessage = (error, fallback) => {
 };
 
 export const ShopProvider = ({ children }) => {
+  
+  // --- 1. USER STATE ---
   const [user, setUser] = useState(null);
-  const [cart, setCart] = useState([]);
+
+  // --- 2. CART STATE (With Persistence) ---
+  const [cart, setCart] = useState(() => {
+    try {
+      const savedCart = localStorage.getItem("rayaw_cart");
+      return savedCart && savedCart !== "undefined" ? JSON.parse(savedCart) : [];
+    } catch (error) {
+      console.error("Cart load error:", error);
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    localStorage.setItem("rayaw_cart", JSON.stringify(cart));
+  }, [cart]);
+
   const [notification, setNotification] = useState(null); 
 
   // --- INFINITE SCROLL PRODUCTS ---
@@ -33,7 +50,6 @@ export const ShopProvider = ({ children }) => {
     staleTime: 1000 * 60 * 5, 
   });
 
-  // --- DATA MAPPING ---
   const products = data?.pages?.flatMap(page => {
     const rawProducts = page?.data || [];
     return rawProducts.map(item => ({
@@ -47,6 +63,7 @@ export const ShopProvider = ({ children }) => {
     }));
   }) || [];
 
+  // --- EXPOSED NOTIFICATION FUNCTION ---
   const showNotification = (message, type = 'success') => {
     setNotification({ message, type });
     setTimeout(() => setNotification(null), 3000); 
@@ -101,37 +118,24 @@ export const ShopProvider = ({ children }) => {
     return true;
   };
 
-  // --- LOGIN FUNCTION (FIXED ERROR MESSAGE) ---
   const login = async (email, password) => {
     try {
       const response = await loginAPI(email, password);
-      
-      console.log("Login Response:", response);
-
       if (!response.success) {
          throw new Error(response.message || "Login failed");
       }
-
       return handleAuthSuccess(response, 'login');
-
     } catch (error) {
-      console.error("Login Error:", error);
-
-      // --- THE FIX IS HERE ---
-      // If the server says "401" (Unauthorized), it implies wrong credentials.
       if (error.response && error.response.status === 401) {
         showNotification("Invalid email or password", "error");
         return false;
       }
-
-      // Fallback for other errors (Network, 500 Server Error, etc.)
       const msg = error.response?.data?.message || "Login failed. Please check your connection.";
       showNotification(msg, "error");
       return false;
     }
   };
 
-  // --- REGISTER FUNCTION ---
   const register = async (userData) => {
     try {
       const response = await registerAPI(userData);
@@ -208,19 +212,34 @@ export const ShopProvider = ({ children }) => {
     showNotification("Logged out.", "success");
   };
 
-  // --- CART LOGIC ---
   const addToCart = (product, size) => {
     setCart((prev) => {
-      const exists = prev.find(item => item.id === product.id && item.size === size);
-      return exists 
-        ? prev.map(item => item.id === product.id && item.size === size ? { ...item, quantity: item.quantity + 1 } : item)
-        : [...prev, { ...product, size, quantity: 1 }];
+      const exists = prev.find(item => item.id === product.id && item.selectedSize === size);
+      if (exists) {
+        return prev.map(item => 
+          item.id === product.id && item.selectedSize === size 
+            ? { ...item, quantity: item.quantity + 1 } 
+            : item
+        );
+      } else {
+        return [...prev, { ...product, selectedSize: size, quantity: 1 }];
+      }
     });
     showNotification("Added to cart", "success");
   };
 
-  const removeFromCart = (id, size) => setCart(prev => prev.filter(item => !(item.id === id && item.size === size)));
-  const updateQuantity = (id, size, delta) => setCart(prev => prev.map(item => item.id === id && item.size === size ? { ...item, quantity: Math.max(1, item.quantity + delta) } : item));
+  const removeFromCart = (id, size) => {
+    setCart(prev => prev.filter(item => !(item.id === id && item.selectedSize === size)));
+  };
+
+  const updateQuantity = (id, size, delta) => {
+    setCart(prev => prev.map(item => 
+      item.id === id && item.selectedSize === size 
+        ? { ...item, quantity: Math.max(1, item.quantity + delta) } 
+        : item
+    ));
+  };
+
   const getCartCount = () => cart.reduce((total, item) => total + item.quantity, 0);
   const getTotalPrice = () => cart.reduce((total, item) => total + (item.price * item.quantity), 0);
   const clearCart = () => setCart([]);
@@ -230,7 +249,8 @@ export const ShopProvider = ({ children }) => {
       user, register, verifyEmail, resendCode, login, logout, updateUserProfile,
       products, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading,
       cart, addToCart, removeFromCart, updateQuantity, 
-      getCartCount, getTotalPrice, clearCart, notification 
+      getCartCount, getTotalPrice, clearCart, 
+      notification, showNotification // <--- ADDED THIS SO YOU CAN USE IT!
     }}>
       {children}
     </ShopContext.Provider>
