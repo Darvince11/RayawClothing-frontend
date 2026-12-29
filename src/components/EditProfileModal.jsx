@@ -20,8 +20,8 @@ const EditProfileModal = ({ isOpen, onClose }) => {
     e.preventDefault();
 
     try {
-      // On success the profile is re-fetched from GET /auth/user
-      await mutateAsync({...formData, email:user?.email})
+      if (!user?.id) throw new Error('Could not determine the signed-in user ID.');
+      await mutateAsync({ userId: user.id, userData: formData });
       showNotification("Profile updated!", "success")
       onClose();
     } catch (error) {

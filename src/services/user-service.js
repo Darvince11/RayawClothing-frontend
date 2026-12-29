@@ -17,7 +17,7 @@ export const useCurrentUser = (enabled,userId) => {
 export const useUpdateUserDetails=()=>{
     const queryClient = useQueryClient()
     return useMutation({
-        mutationFn:(user_data)=> updateUserDetails(user_data),
+        mutationFn:({ userId, userData }) => updateUserDetails(userId, userData),
         // Re-read the profile from the database so the UI shows what was saved
         onSuccess: () => queryClient.invalidateQueries({ queryKey: CURRENT_USER_KEY }),
     })

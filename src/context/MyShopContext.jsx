@@ -122,6 +122,14 @@ export const ShopProvider = ({ children }) => {
   const cartRef = useRef(cart);
   cartRef.current = cart;
   const cartSyncUserRef = useRef(null);
+  const pendingQuantityUpdatesRef = useRef(new Map());
+
+  useEffect(() => () => {
+    for (const timer of pendingQuantityUpdatesRef.current.values()) {
+      clearTimeout(timer);
+    }
+    pendingQuantityUpdatesRef.current.clear();
+  }, []);
 
   useEffect(() => {
     const isAuthenticated = isLoggedIn && !!authUserId;
@@ -334,6 +342,8 @@ export const ShopProvider = ({ children }) => {
   };
 
   const logout = () => {
+    for (const timer of pendingQuantityUpdatesRef.current.values()) clearTimeout(timer);
+    pendingQuantityUpdatesRef.current.clear();
     setIsLoggedIn(false);
     queryClient.removeQueries({ queryKey: CURRENT_USER_KEY });
     localStorage.removeItem('access_token');
@@ -405,6 +415,9 @@ export const ShopProvider = ({ children }) => {
         showNotification('This cart item is missing its server ID. Refresh your cart and try again.', 'error');
         return;
       }
+      const pendingTimer = pendingQuantityUpdatesRef.current.get(item.cart_id);
+      if (pendingTimer) clearTimeout(pendingTimer);
+      pendingQuantityUpdatesRef.current.delete(item.cart_id);
       try {
         await removeCartItemAPI(item.cart_id);
       } catch (error) {
@@ -417,7 +430,7 @@ export const ShopProvider = ({ children }) => {
     setCart((prev) => prev.filter((entry) => !sameCartLine(entry, item)));
   };
 
-  const updateQuantity = async (id, size, delta, color = '') => {
+  const updateQuantity = (id, size, delta, color = '') => {
     const item = cartRef.current.find((entry) =>
       String(entry.id) === String(id) && entry.selectedSize === size && (entry.color ?? '') === (color ?? '')
     );
@@ -429,13 +442,21 @@ export const ShopProvider = ({ children }) => {
         showNotification('This cart item is missing its server ID. Refresh your cart and try again.', 'error');
         return;
       }
-      try {
-        await updateCartItemAPI(item.cart_id, quantity);
-      } catch (error) {
-        console.error('Update account cart quantity failed:', error);
-        showNotification('Could not update this item in your account cart.', 'error');
-        return;
-      }
+
+      const previousTimer = pendingQuantityUpdatesRef.current.get(item.cart_id);
+      if (previousTimer) clearTimeout(previousTimer);
+
+      const timer = setTimeout(async () => {
+        pendingQuantityUpdatesRef.current.delete(item.cart_id);
+        try {
+          await updateCartItemAPI(item.cart_id, quantity);
+        } catch (error) {
+          console.error('Update account cart quantity failed:', error);
+          showNotification('Could not save the latest cart quantity.', 'error');
+        }
+      }, 450);
+
+      pendingQuantityUpdatesRef.current.set(item.cart_id, timer);
     }
 
     setCart((prev) => prev.map((entry) => sameCartLine(entry, item)
@@ -446,6 +467,8 @@ export const ShopProvider = ({ children }) => {
   const getCartCount = () => cart.reduce((total, item) => total + item.quantity, 0);
   const getTotalPrice = () => cart.reduce((total, item) => total + (item.price * item.quantity), 0);
   const clearCart = async () => {
+    for (const timer of pendingQuantityUpdatesRef.current.values()) clearTimeout(timer);
+    pendingQuantityUpdatesRef.current.clear();
     if (isLoggedIn && authUserId) {
       try {
         if (cart.some((item) => item.cart_id == null)) {

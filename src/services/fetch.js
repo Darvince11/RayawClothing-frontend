@@ -88,7 +88,7 @@ export const loginAPI = async (email, password) => {
 };
 
 export const registerAPI = async (userData) => {
-  const response = await api.post("/sign-up", userData, jsonConfig);
+  const response = await api.post("/signup", userData, jsonConfig);
   return response.data;
 };
 
@@ -133,7 +133,7 @@ export const fetchUserCartAPI = async (userId) => {
 
 export const addCartItemAPI = async ({ user_id, product_id, quantity, size, color }) => {
   const response = await api.post('/cart', {
-    user_id,
+    user_id: Number(user_id),
     product_id,
     quantity,
     size,
@@ -227,7 +227,7 @@ export const getCurrentUserAPI = async (userId) => {
   return response.data.data
 }
 
-export const updateUserDetails=async (data)=>{
-  const response= await api.post("/auth/user/edit",data)
+export const updateUserDetails = async (userId, data) => {
+  const response = await api.put(`/auth/user/${userId}`, data);
   return response.data
 }
