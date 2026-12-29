@@ -88,16 +88,17 @@ export const loginAPI = async (email, password) => {
 };
 
 export const registerAPI = async (userData) => {
-  // We send the full object.
-  // Note: Ensure your SignupPage passes 'user_password' inside userData!
-  const response = await api.post("/signup", userData, jsonConfig);
+  const response = await api.post("/sign-up", userData, jsonConfig);
   return response.data;
 };
 
 // --- EMAIL VERIFICATION ---
-// NOTE: Placeholder endpoints. Confirm the paths and body keys with the backend.
-export const verifyEmailAPI = async (otp_Code, user_id) => {
-  const response = await axios.post(`${API_URL}/auth/otp`, {otp_Code, user_id }, jsonConfig);
+export const verifyEmailAPI = async (userId, code) => {
+  const response = await axios.post(
+    `${API_URL}/auth/otp`,
+    { user_id: Number(userId), otp_code: Number(code) },
+    jsonConfig
+  );
   return response.data;
 };
 
@@ -122,6 +123,33 @@ export const fetchProductsAPI = async ({ pageParam = null }) => {
 export const fetchProductDetailsAPI = async (id) => {
   const response = await api.get(`/products/${id}`);
   return response.data; 
+};
+
+// CART SERVICES
+export const fetchUserCartAPI = async (userId) => {
+  const response = await api.get(`/cart/${userId}`);
+  return response.data;
+};
+
+export const addCartItemAPI = async ({ user_id, product_id, quantity, size, color }) => {
+  const response = await api.post('/cart', {
+    user_id,
+    product_id,
+    quantity,
+    size,
+    ...(color ? { color } : {})
+  });
+  return response.data;
+};
+
+export const updateCartItemAPI = async (cartId, quantity) => {
+  const response = await api.put(`/cart/${cartId}`, { new_quantity: quantity });
+  return response.data;
+};
+
+export const removeCartItemAPI = async (cartId) => {
+  const response = await api.delete(`/cart/${cartId}`);
+  return response.data;
 };
 
 // PAYMENT SERVICES

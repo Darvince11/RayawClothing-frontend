@@ -29,7 +29,7 @@ export default function SignupPage() {
     setIsLoading(false);
     if (success) {
       // Next step: enter the code that was emailed to them
-      navigate('/verify-email', { state: { userId: success?.user_id } });
+      navigate('/verify-email', { state: { userId: success.user_id, email } });
     }
   };
 

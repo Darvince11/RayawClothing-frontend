@@ -1,16 +1,27 @@
-import React from 'react'
+import React, { useEffect, useRef } from 'react'
 import OrderImage from "../assets/order.svg"
 import OrderProgressBar from '../components/ui/order-progress-bar'
 import ReactTypingEffect from 'react-typing-effect'
 import { useGetOrderById } from '../services/checkout-service'
 import { useParams } from 'react-router-dom'
 import { Skeleton } from '../components/ui/skeleton'
+import { useShop } from '../context/MyShopContext'
 
 function ConfirmOrderPage() {
     const { id } = useParams();
     const {data,isLoading}= useGetOrderById(id)
+    const { clearCart } = useShop();
+    const clearedForOrder = useRef(null);
     const date=new Date(data?.created_at)
-    console.log(data)
+
+    useEffect(() => {
+        const paymentStatus = String(data?.payment_status ?? '').toLowerCase();
+        const isPaymentConfirmed = ['paid', 'success', 'successful'].includes(paymentStatus);
+        if (!isPaymentConfirmed || clearedForOrder.current === id) return;
+
+        clearedForOrder.current = id;
+        clearCart();
+    }, [clearCart, data?.payment_status, id]);
     
     return (
     <div className='flex flex-col gap-10 px-6 mt-4 mx-auto max-w-7xl'>

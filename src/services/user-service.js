@@ -6,9 +6,9 @@ export const CURRENT_USER_KEY = ['currentUser']
 // The logged-in user's details, fetched from the database (GET /auth/user)
 export const useCurrentUser = (enabled,userId) => {
     return useQuery({
-        queryKey: CURRENT_USER_KEY,
+        queryKey: [...CURRENT_USER_KEY, userId],
         queryFn: () => getCurrentUserAPI(userId),
-        enabled,
+        enabled: enabled && userId != null,
         staleTime: 1000 * 60 * 5,
         retry: false,
     })

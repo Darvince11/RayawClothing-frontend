@@ -103,7 +103,7 @@ const ProductDetailsPage = () => {
       return;
     }
     setErrorMessage(""); 
-    addToCart(product, selectedSize || 'One Size');
+      addToCart(product, selectedSize || 'One Size', selectedColor || '');
   };
 
   return (

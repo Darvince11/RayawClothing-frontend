@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { MailCheck, ArrowRight, ArrowLeft, Loader2 } from 'lucide-react';
-import { useShop, PENDING_EMAIL_KEY } from '../context/MyShopContext';
+import { useShop, PENDING_EMAIL_KEY, PENDING_USER_ID_KEY } from '../context/MyShopContext';
 
 const CODE_LENGTH = 6;
 const RESEND_COOLDOWN = 60; // seconds before "Resend code" can be used again
@@ -14,8 +14,8 @@ export default function VerifyEmailPage() {
   const location = useLocation();
 
   // User ID comes from the signup page, or from sessionStorage after a refresh
-  const userId = location.state?.userId;
-  const email =location.state?.email || '';
+  const userId = location.state?.userId || sessionStorage.getItem(PENDING_USER_ID_KEY);
+  const email = location.state?.email || sessionStorage.getItem(PENDING_EMAIL_KEY) || '';
 
   const [digits, setDigits] = useState(emptyCode);
   const [isVerifying, setIsVerifying] = useState(false);
@@ -44,7 +44,7 @@ export default function VerifyEmailPage() {
     if (isVerifying) return;
     setIsVerifying(true);
 
-    const result = await verifyEmail(code,userId);
+    const result = await verifyEmail(userId, code);
 
     if (result === 'loggedIn') {
       navigate('/', { replace: true });

@@ -1,8 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { Trash2, ArrowRight, ShoppingBag, Plus, Minus } from 'lucide-react';
 import { useShop } from '../context/MyShopContext';
-import { useQuery } from '@tanstack/react-query';
-import { addOrder} from '../services/fetch';
 import { useAddOrder } from '../services/checkout-service';
 
 export default function CartPage() {
@@ -10,7 +8,7 @@ export default function CartPage() {
   const { cart, removeFromCart, updateQuantity, getTotalPrice, user, showNotification } = useShop(); 
   const navigate = useNavigate();
   const total = getTotalPrice();
-  const {mutateAsync, data,isSuccess} = useAddOrder()
+  const { mutateAsync } = useAddOrder();
 
   // --- THE FIXED LOGIC ---
   const handleCheckout = async () => {
@@ -26,7 +24,9 @@ export default function CartPage() {
       const products= cart.map((product)=>{
         return {
           product_id:product.id,
-          quantity:product.quantity
+          quantity:product.quantity,
+          size:product.selectedSize,
+          ...(product.color ? { color: product.color } : {})
         }
       })
 
@@ -77,7 +77,7 @@ export default function CartPage() {
           {/* LEFT: Cart Items List */}
           <div className="lg:col-span-2 space-y-4">
             {cart.map((item) => (
-              <div key={`${item.id}-${item.selectedSize}`} className="flex gap-4 bg-[#1a1a1a] p-4 rounded-xl items-center border border-[#333] hover:border-gray-600 transition">
+              <div key={`${item.id}-${item.selectedSize}-${item.color || ''}`} className="flex gap-4 bg-[#1a1a1a] p-4 rounded-xl items-center border border-[#333] hover:border-gray-600 transition">
                 
                 {/* Image */}
                 <div className="w-24 h-24 bg-gray-800 rounded-lg overflow-hidden flex-shrink-0 cursor-pointer" onClick={() => navigate(`/product/${item.id}`)}>
@@ -88,23 +88,24 @@ export default function CartPage() {
                 <div className="flex-1">
                   <h3 className="font-bold text-lg">{item.name}</h3>
                   <p className="text-sm text-gray-400">Size: <span className="text-white">{item.selectedSize}</span></p>
+                  {item.color && <p className="text-sm text-gray-400">Color: <span className="text-white">{item.color}</span></p>}
                   <p className="text-yellow-400 font-bold mt-1">₵{item.price}</p>
                 </div>
 
                 {/* Quantity Controls */}
                 <div className="flex items-center gap-3 bg-[#0a0a0a] px-3 py-1 rounded-lg border border-[#333]">
-                  <button onClick={() => updateQuantity(item.id, item.selectedSize, -1)} className="p-1 hover:text-yellow-400">
+                  <button onClick={() => updateQuantity(item.id, item.selectedSize, -1, item.color)} className="p-1 hover:text-yellow-400">
                     <Minus size={16} />
                   </button>
                   <span className="font-bold w-4 text-center">{item.quantity}</span>
-                  <button onClick={() => updateQuantity(item.id, item.selectedSize, 1)} className="p-1 hover:text-yellow-400">
+                  <button onClick={() => updateQuantity(item.id, item.selectedSize, 1, item.color)} className="p-1 hover:text-yellow-400">
                     <Plus size={16} />
                   </button>
                 </div>
 
                 {/* Remove Button */}
                 <button 
-                  onClick={() => removeFromCart(item.id, item.selectedSize)}
+                  onClick={() => removeFromCart(item.id, item.selectedSize, item.color)}
                   className="p-2 text-gray-500 hover:text-red-500 transition ml-2"
                   title="Remove Item"
                 >
