@@ -94,7 +94,7 @@ export default function HomePage() {
         {/* FIX APPLIED HERE: */}
         {/* justify-items-center (Centers on Mobile) */}
         {/* md:justify-items-start (Aligns Left on Desktop to match Search Bar) */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 justify-items-center md:justify-items-start">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4 justify-items-center md:justify-items-start">
           
           {/* A: LOADING STATE */}
           {isLoading ? (

@@ -2,13 +2,12 @@ import { Skeleton } from "./ui/skeleton";
 
 export const ProductSkeleton = () => {
   return (
-    // ADDED: w-full and max-w-[320px] to match your real cards and prevent shrinking
-    <div className="flex flex-col space-y-4 w-full max-w-[320px]">
+    <div className="flex flex-col space-y-3 w-full max-w-[256px]">
       {/* Image Placeholder */}
-      <Skeleton className="h-[350px] w-full rounded-2xl bg-[#1F1F1F]" />
+      <Skeleton className="h-[170px] sm:h-[210px] md:h-[272px] w-full rounded-xl bg-[#1F1F1F]" />
       
       {/* Text Details Placeholder */}
-      <div className="space-y-3">
+      <div className="space-y-2 px-1">
         {/* Title */}
         <Skeleton className="h-5 w-3/4 bg-[#1F1F1F] rounded" />
         {/* Price */}
@@ -16,7 +15,7 @@ export const ProductSkeleton = () => {
       </div>
 
       {/* Button Placeholder */}
-      <Skeleton className="h-12 w-full rounded-lg bg-[#1F1F1F] mt-2" />
+      <Skeleton className="h-10 md:h-[45px] w-full rounded-lg bg-[#1F1F1F] mt-1" />
     </div>
   );
 };
