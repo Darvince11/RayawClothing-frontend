@@ -21,7 +21,10 @@ const EditProfileModal = ({ isOpen, onClose }) => {
 
     try {
       if (!user?.id) throw new Error('Could not determine the signed-in user ID.');
-      await mutateAsync({ userId: user.id, userData: formData });
+      await mutateAsync({
+        userId: user.id,
+        userData: { ...formData, email: user.email }
+      });
       showNotification("Profile updated!", "success")
       onClose();
     } catch (error) {

@@ -7,7 +7,13 @@ import { useGetPaymentHistoryByUserId } from '../services/payment-service';
 export default function PaymentsPage() {
   const { user, isUserLoading } = useShop();
   const navigate = useNavigate();
-  const {data:paymentHistory, isLoading}=useGetPaymentHistoryByUserId(9);
+  const {
+    data: paymentHistoryData,
+    isLoading: isPaymentHistoryLoading,
+    isError: isPaymentHistoryError
+  } = useGetPaymentHistoryByUserId(user?.id);
+  const paymentHistory = Array.isArray(paymentHistoryData) ? paymentHistoryData : [];
+  const isLoading = isUserLoading || isPaymentHistoryLoading;
 
   // Wait for the profile to load before deciding the visitor isn't logged in
   useEffect(() => {
@@ -33,7 +39,7 @@ export default function PaymentsPage() {
     return date;
   }
 
-  const toTitleCase= (str)=>{
+  const toTitleCase= (str = '')=>{
     return str.split("_").map((word)=>{
       return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(); 
     }).join(" ")
@@ -87,6 +93,10 @@ export default function PaymentsPage() {
                    </div>
                  </div>
                ))
+            ) : isPaymentHistoryError ? (
+              <div className="p-8 text-center text-red-300">
+                Could not load payment history. Please try again later.
+              </div>
             ) : (
               // REAL DATA
               paymentHistory.map((payment,index) => (
@@ -121,7 +131,7 @@ export default function PaymentsPage() {
                   <div className="w-full flex flex-row md:flex-col justify-between md:items-end gap-2 mt-2 md:mt-0 pt-2 md:pt-0 border-t border-white/5 md:border-none">
                     <div>
                         <span className="md:hidden text-xs text-gray-500 font-bold uppercase tracking-wider block mb-1">Amount</span>
-                        <p className="font-bold text-white text-lg md:text-base">₵{payment.amount.toFixed(2)}</p>
+                    <p className="font-bold text-white text-lg md:text-base">₵{Number(payment.amount || 0).toFixed(2)}</p>
                     </div>
                     <div>{getStatusBadge(payment.payment_status)}</div>
                   </div>
@@ -132,14 +142,14 @@ export default function PaymentsPage() {
           </div>
         </div>
 
-        {!isLoading && paymentHistory?.length === 0 && (
+        {!isLoading && !isPaymentHistoryError && paymentHistory.length === 0 && (
           <div className="text-center py-20 bg-[#1a1a1a] rounded-xl border border-white/5 mt-4">
              <CreditCard size={48} className="mx-auto text-gray-600 mb-4 opacity-50" />
              <p className="text-gray-500">No payment history found.</p>
           </div>
         )}
 
-        {paymentHistory?.length > 0 && (
+        {!isLoading && paymentHistory.length > 0 && (
           <div className="mt-8 flex items-start gap-3 bg-blue-500/10 p-4 rounded-xl border border-blue-500/20">
             <AlertCircle className="text-blue-400 shrink-0" size={20} />
             <p className="text-sm text-blue-200">
